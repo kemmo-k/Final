@@ -74,8 +74,8 @@ public final class CombatModules {
         @Override public void onDisable() {
             stopUse(); releaseDriveInput(); releaseStrafeInput(); releaseJumpInput();
             if (mc.player != null) {
-                if (pearlSlot >= 0) mc.player.getInventory().selected = pearlSlot;
-                else if (previousSlot >= 0) mc.player.getInventory().selected = previousSlot;
+                if (pearlSlot >= 0) mc.player.getInventory().setSelectedSlot(pearlSlot);
+                else if (previousSlot >= 0) mc.player.getInventory().setSelectedSlot(previousSlot);
             }
             previousSlot = pearlSlot = -1; target = null; state = State.SEARCH; status = "OFF";
         }
@@ -95,7 +95,7 @@ public final class CombatModules {
                 return;
             }
             if (pearlRestoreTicks > 0 && --pearlRestoreTicks == 0 && pearlSlot >= 0) {
-                mc.player.getInventory().selected = pearlSlot; pearlSlot = -1;
+                mc.player.getInventory().setSelectedSlot(pearlSlot); pearlSlot = -1;
             }
 
             int threats = Targeting.countCombatTargets(8.0);
@@ -173,8 +173,8 @@ public final class CombatModules {
         private boolean tryPearlEscape() {
             int slot = findHotbarItem(Items.ENDER_PEARL);
             if (slot < 0) return false;
-            pearlSlot = mc.player.getInventory().selected;
-            mc.player.getInventory().selected = slot;
+            pearlSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(slot);
             mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
             mc.player.swing(InteractionHand.MAIN_HAND);
             pearlRestoreTicks = 2; pearlCooldown = 100;
@@ -220,15 +220,15 @@ public final class CombatModules {
         }
 
         private void selectBestWeapon(Player enemy) {
-            var inv = mc.player.getInventory(); int best = inv.selected;
+            var inv = mc.player.getInventory(); int best = inv.getSelectedSlot();
             boolean shield = option("axeShieldBreak") && enemy.isBlocking();
             for (int i = 0; i < 9; i++) {
                 ItemStack stack = inv.getItem(i); if (stack.isEmpty()) continue;
                 if (shield && stack.getItem() instanceof AxeItem) { best = i; break; }
                 if (!shield && stack.getItem() instanceof SwordItem) { best = i; break; }
-                if (!shield && best == inv.selected && stack.getItem() instanceof AxeItem) best = i;
+                if (!shield && best == inv.getSelectedSlot() && stack.getItem() instanceof AxeItem) best = i;
             }
-            if (best != inv.selected) { if (previousSlot < 0) previousSlot = inv.selected; inv.selected = best; }
+            if (best != inv.getSelectedSlot()) { if (previousSlot < 0) previousSlot = inv.getSelectedSlot(); inv.setSelectedSlot(best); }
         }
 
         private int findHotbarItem(net.minecraft.world.item.Item item) {
@@ -237,8 +237,8 @@ public final class CombatModules {
         }
         private boolean selectHotbarItem(net.minecraft.world.item.Item item) {
             int slot = findHotbarItem(item); if (slot < 0) return false;
-            if (previousSlot < 0) previousSlot = mc.player.getInventory().selected;
-            mc.player.getInventory().selected = slot; return true;
+            if (previousSlot < 0) previousSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(slot); return true;
         }
         private void stopUse() { if (mc.options != null) mc.options.keyUse.setDown(useKeyWasDown); }
         private void driveForward(boolean active) {
@@ -268,7 +268,7 @@ public final class CombatModules {
         }
         private void releaseJumpInput() { if (mc.options != null) mc.options.keyJump.setDown(jumpWasDown); jumpResetTicks = 0; }
         private void restoreCombatWeapon() {
-            if (mc.player != null && previousSlot >= 0 && pearlSlot < 0) { mc.player.getInventory().selected = previousSlot; previousSlot = -1; }
+            if (mc.player != null && previousSlot >= 0 && pearlSlot < 0) { mc.player.getInventory().setSelectedSlot(previousSlot); previousSlot = -1; }
         }
         private void faceAwayFrom(Player enemy, float smooth) {
             var p = mc.player; double dx = p.getX() - enemy.getX(), dz = p.getZ() - enemy.getZ();

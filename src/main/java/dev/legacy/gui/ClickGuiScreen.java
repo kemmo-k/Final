@@ -2,6 +2,7 @@ package dev.legacy.gui;
 import dev.legacy.LegacyClient;
 import dev.legacy.core.*;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -40,7 +41,9 @@ public final class ClickGuiScreen extends Screen {
         g.drawString(font,"Right Shift: GUI | R: PvPBot | P: panic",14,height-43,0xFFB8C4D8);
         super.render(g,mx,my,delta);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){
+    @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled){
+        double x = click.x(), y = click.y();
+        int button = click.button();
         if(button==0&&y>=60&&y<height-36){
             if(category==Category.COMBAT && x>=width/2){
                 LegacyModule bot=LegacyClient.MODULES.get("PvPBot");
@@ -51,8 +54,8 @@ public final class ClickGuiScreen extends Screen {
                 for(LegacyModule m:LegacyClient.MODULES.all())if(m.category()==category&&n++==row){m.toggle();return true;}
             }
         }
-        return super.mouseClicked(x,y,button);
+        return super.mouseClicked(click,doubled);
     }
-    @Override public boolean mouseScrolled(double x,double y,double amount){scroll=Math.max(0,scroll-(int)(amount*24));return true;}
+    @Override public boolean mouseScrolled(double x,double y,double horizontalAmount,double verticalAmount){scroll=Math.max(0,scroll-(int)(verticalAmount*24));return true;}
     @Override public boolean isPauseScreen(){return false;}
 }

@@ -2,6 +2,7 @@ package dev.legacy.modules;
 import dev.legacy.core.*;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
 public final class PlayerModules {
     private PlayerModules(){}
     public static class AutoTotem extends LegacyModule {
@@ -16,7 +17,7 @@ public final class PlayerModules {
     }
     public static class AutoEat extends LegacyModule {
         public AutoEat(){super("AutoEat","Uses held food when hunger is low.",Category.PLAYER);}
-        public void tick(){if(mc.player.getFoodData().getFoodLevel()<14&&mc.player.getMainHandItem().getFoodProperties(mc.player)!=null)mc.options.keyUse.setDown(true);}
+        public void tick(){if(mc.player.getFoodData().getFoodLevel()<14&&mc.player.getMainHandItem().get(DataComponents.FOOD)!=null)mc.options.keyUse.setDown(true);}
         public void onDisable(){mc.options.keyUse.setDown(false);}
     }
     public static class AutoTool extends LegacyModule {
