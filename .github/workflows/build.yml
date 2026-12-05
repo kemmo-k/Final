@@ -1,0 +1,44 @@
+
+name: Legacy Fabric 1.21.11 Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Legacy Client
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+
+      - name: Build mod
+        run: gradle --no-daemon build
+
+      - name: Upload Legacy JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-fabric-1.21.11
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
